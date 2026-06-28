@@ -1,0 +1,267 @@
+You are a senior software engineer and computer vision / simulation architect.
+
+I want you to build a clean, structured, maintainable Python repository for a RULE-BASED bubble shooting simulation.
+
+Important scope:
+- This is NOT for real weapons, drones, or physical actuators.
+- It is only a 2D desktop simulation/game environment where bubbles appear on screen and an autonomous rule-based agent detects them, aims, and shoots them.
+- Do not use machine learning. No YOLO, no neural networks. Pure rule-based / classical CV / simulation-state logic.
+
+Main goal:
+Create a simulation where bubbles randomly appear, move, shrink/grow optionally, and disappear if not shot. A rule-based agent must observe the screen/frame, detect visible bubbles, choose the best target, aim at it, and fire. The project must be modular, testable, and easy to extend.
+
+Technology preferences:
+- Python 3.11+
+- pygame for simulation/rendering
+- OpenCV + NumPy for perception/image processing
+- pytest for tests
+- pydantic or dataclasses for configs
+- ruff/black compatible formatting
+- argparse or Typer CLI
+- optional matplotlib/csv logging for metrics
+
+Repository requirements:
+Create a professional repository structure, not a single script.
+
+Suggested structure:
+
+bubble_shooter_rb/
+  README.md
+  pyproject.toml
+  requirements.txt
+  configs/
+    default.yaml
+    hard_scenario.yaml
+  src/
+    bubble_shooter/
+      __init__.py
+      app.py
+      cli.py
+
+      config/
+        __init__.py
+        schema.py
+        loader.py
+
+      sim/
+        __init__.py
+        world.py
+        entities.py
+        renderer.py
+        physics.py
+        scenarios.py
+
+      perception/
+        __init__.py
+        detector.py
+        cv_detector.py
+        sim_state_detector.py
+        types.py
+
+      decision/
+        __init__.py
+        target_selection.py
+        rules.py
+        scoring.py
+
+      control/
+        __init__.py
+        aimer.py
+        shooter.py
+        cooldown.py
+
+      telemetry/
+        __init__.py
+        logger.py
+        metrics.py
+        replay.py
+
+      utils/
+        __init__.py
+        geometry.py
+        timing.py
+
+  tests/
+    test_geometry.py
+    test_target_selection.py
+    test_cooldown.py
+    test_cv_detector.py
+
+  scripts/
+    run_demo.py
+
+Core simulation requirements:
+1. Create a 2D window with pygame.
+2. Spawn bubbles at random positions.
+3. Each bubble should have:
+   - id
+   - x, y position
+   - radius
+   - velocity vector
+   - color
+   - lifetime
+   - score value
+   - alive/dead state
+4. Bubbles should move each frame.
+5. Bubbles can bounce from borders or leave the screen depending on scenario config.
+6. The simulation should support difficulty settings:
+   - spawn rate
+   - bubble speed
+   - bubble radius range
+   - max active bubbles
+   - lifetime
+   - visual noise
+   - overlapping bubbles
+7. Add a crosshair / cursor controlled by the rule-based agent.
+8. A shot should hit if the crosshair is inside the bubble radius at fire time.
+9. Add score, hit count, miss count, accuracy, average reaction time, FPS display.
+10. Add configurable cooldown between shots.
+
+Perception requirements:
+Implement two detector modes:
+
+A) sim_state_detector:
+- Reads exact bubble states from the simulation.
+- Used for debugging and validating decision/control logic.
+
+B) cv_detector:
+- Receives rendered RGB frame.
+- Uses classical image processing to detect bubbles:
+  - color thresholding or Hough circles
+  - contour extraction
+  - radius estimation
+  - confidence score
+- Must return a list of detected bubble objects with:
+  - center x/y
+  - radius
+  - confidence
+  - optional estimated velocity if tracked over frames
+- Should be robust enough for simple colored bubbles on dark background.
+- Keep detector interface common so modes are swappable.
+
+Decision logic:
+Implement a rule-based target selector. It should not just shoot the first detected bubble.
+
+Target scoring should consider:
+- Distance from current crosshair to bubble center
+- Bubble radius, larger bubbles are easier
+- Bubble lifetime / time-to-disappear if available
+- Distance to screen center or aim center
+- Estimated time to aim
+- Confidence score
+- Whether target is already reachable within fire cooldown
+
+Example scoring formula:
+score = 
+  w_radius * normalized_radius
+  + w_confidence * confidence
+  + w_urgency * urgency
+  - w_distance * normalized_distance
+  - w_aim_time * estimated_aim_time
+
+Make all weights configurable.
+
+Control logic:
+1. Implement an aimer that moves the crosshair toward selected target.
+2. It should support:
+   - instant aim mode
+   - smooth aim mode with max speed
+   - optional proportional control
+3. Implement shooter:
+   - fire only if target is aligned within tolerance
+   - respect cooldown
+   - avoid firing when no valid target exists
+4. The agent loop should be:
+   - get frame/state
+   - detect bubbles
+   - select target
+   - aim
+   - decide whether to shoot
+   - update telemetry
+
+Architecture requirements:
+- Use clear dataclasses/types for Bubble, Detection, Target, AgentState, ShotEvent, Metrics.
+- Separate simulation, perception, decision, control, and telemetry.
+- No giant functions.
+- No global mutable state except controlled app state.
+- Config should control most parameters.
+- Code must be readable and documented where logic is non-obvious.
+
+CLI requirements:
+Create commands such as:
+- python -m bubble_shooter.cli run --config configs/default.yaml --detector sim
+- python -m bubble_shooter.cli run --config configs/default.yaml --detector cv
+- python -m bubble_shooter.cli run --scenario hard --detector cv
+
+Telemetry:
+Log each shot event:
+- timestamp
+- target id if available
+- aim position
+- target position
+- hit/miss
+- distance error
+- selected target score
+- active bubble count
+
+At the end print:
+- total shots
+- hits
+- misses
+- accuracy
+- average hit error
+- average reaction time
+- final score
+- average FPS
+
+Testing:
+Write meaningful unit tests for:
+- geometry distance / point-in-circle
+- target scoring order
+- cooldown behavior
+- aimer convergence
+- simple CV detector on synthetic generated image
+
+README requirements:
+The README must explain:
+- project goal
+- architecture
+- how to install
+- how to run sim detector mode
+- how to run CV detector mode
+- how to tune configs
+- how rule-based target selection works
+- how metrics are calculated
+- known limitations
+- future improvements
+
+Acceptance criteria:
+The final result must:
+1. Run without manual code edits after installation.
+2. Show a pygame simulation window.
+3. Spawn moving bubbles.
+4. Autonomous agent aims and shoots bubbles.
+5. Work in both sim-state detector mode and CV detector mode.
+6. Be configurable from YAML.
+7. Have tests that pass with pytest.
+8. Have a clean README.
+9. Avoid unnecessary complexity, but keep the architecture extensible.
+10. Never use ML or external game automation. Everything must happen inside our own simulation.
+
+Implementation style:
+- First create the repository structure.
+- Then implement minimum working simulation.
+- Then implement agent loop.
+- Then add CV detector.
+- Then add telemetry.
+- Then add tests.
+- Then write README.
+- Keep code production-quality.
+- Prefer simple robust logic over clever fragile logic.
+
+After implementation, show:
+- full repo tree
+- key files
+- run commands
+- explanation of the algorithm
+- limitations and next improvements

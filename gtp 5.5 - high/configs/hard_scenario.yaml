@@ -1,0 +1,48 @@
+window:
+  width: 960
+  height: 640
+  fps: 60
+  title: "Rule-Based Bubble Shooter - Hard"
+
+simulation:
+  seed: 19
+  spawn_rate_per_sec: 3.4
+  max_active_bubbles: 20
+  radius_min: 10
+  radius_max: 32
+  speed_min: 80
+  speed_max: 180
+  lifetime_min: 2.2
+  lifetime_max: 5.5
+  bounce: true
+  allow_overlap: true
+  visual_noise: 0.04
+  background_color: [8, 10, 18]
+
+agent:
+  aim_mode: "proportional"
+  max_aim_speed: 980
+  proportional_gain: 9.0
+  fire_tolerance: 6.0
+  cooldown_sec: 0.18
+  start_position: [480, 320]
+
+decision:
+  max_expected_radius: 50
+  weights:
+    radius: 0.30
+    confidence: 0.25
+    urgency: 0.35
+    distance: 0.22
+    aim_time: 0.18
+
+perception:
+  cv:
+    min_radius: 6
+    max_radius: 55
+    min_area: 70
+    saturation_threshold: 55
+    value_threshold: 60
+
+telemetry:
+  csv_path: "runs/hard_shot_log.csv"

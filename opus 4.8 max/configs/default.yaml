@@ -1,0 +1,82 @@
+# Default scenario: moderate difficulty, friendly for the rule-based agent.
+# Any field omitted here falls back to the schema default in
+# src/bubble_shooter/config/schema.py.
+
+seed: 42
+max_frames: 0          # 0 = run until window closed (interactive); headless auto-caps.
+headless: false
+
+window:
+  width: 960
+  height: 720
+  title: "Bubble Shooter - Rule-Based Agent"
+  fps: 60
+  background: [12, 12, 20]
+
+spawn:
+  rate: 1.4            # average bubbles spawned per second
+  max_active: 8
+  radius_min: 18.0
+  radius_max: 46.0
+  speed_min: 20.0      # pixels / second
+  speed_max: 90.0
+  lifetime_min: 3.5    # seconds before a bubble disappears on its own
+  lifetime_max: 7.0
+  score_min: 10
+  score_max: 50
+
+physics:
+  bounce: true         # if false, bubbles drift off-screen and "escape"
+  gravity: 0.0
+  grow_shrink: false   # animate radius over the bubble lifetime
+  grow_rate_min: -6.0  # px/s (only used when grow_shrink = true)
+  grow_rate_max: 6.0
+  radius_floor: 8.0
+  radius_ceil: 70.0
+
+noise:
+  enabled: false       # render distractor speckles into the perception frame
+  amount: 0.0          # 0..1 density of speckles
+  allow_overlap: true  # allow newly spawned bubbles to overlap existing ones
+
+scoring:
+  w_radius: 1.0        # prefer larger (easier) bubbles
+  w_confidence: 0.8    # prefer confident detections
+  w_urgency: 1.2       # prefer bubbles about to disappear
+  w_distance: 1.0      # penalise far-away bubbles
+  w_aim_time: 0.6      # penalise targets that take long to aim at
+  w_center: 0.2        # mild preference for bubbles near screen center
+
+rules:
+  min_confidence: 0.35
+  min_radius: 6.0
+  require_reachable: true   # drop targets that will die before we can aim
+  sticky_bonus: 0.10        # score bonus for staying on the current target
+
+aim:
+  mode: "smooth"       # instant | smooth | proportional
+  max_speed: 1400.0    # px/s (cap for smooth/proportional modes)
+  kp: 12.0             # proportional gain (proportional mode only)
+  align_tolerance: 10.0  # px; fire only when crosshair is this close to aim point
+  lead: true           # lead moving targets by their estimated aim time
+
+shooter:
+  cooldown: 0.18       # seconds between shots
+
+detector:
+  mode: "sim"          # sim | cv  (overridable via --detector)
+  cv:
+    method: "contour"  # contour | hough
+    brightness_threshold: 40   # 0..255; pixels brighter than this are foreground
+    min_radius: 8.0
+    max_radius: 80.0
+    min_circularity: 0.55
+    track: true                # estimate velocity across frames
+    match_gate: 60.0           # px; max center movement to link detections
+
+telemetry:
+  enabled: true
+  log_dir: "runs"
+  csv_name: "shots.csv"
+  replay: false
+  replay_name: "replay.jsonl"

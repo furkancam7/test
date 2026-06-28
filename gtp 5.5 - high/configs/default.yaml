@@ -1,0 +1,48 @@
+window:
+  width: 960
+  height: 640
+  fps: 60
+  title: "Rule-Based Bubble Shooter"
+
+simulation:
+  seed: 7
+  spawn_rate_per_sec: 1.8
+  max_active_bubbles: 10
+  radius_min: 16
+  radius_max: 42
+  speed_min: 35
+  speed_max: 95
+  lifetime_min: 4.0
+  lifetime_max: 8.0
+  bounce: true
+  allow_overlap: true
+  visual_noise: 0.01
+  background_color: [8, 10, 18]
+
+agent:
+  aim_mode: "smooth"
+  max_aim_speed: 820
+  proportional_gain: 8.0
+  fire_tolerance: 7.0
+  cooldown_sec: 0.22
+  start_position: [480, 320]
+
+decision:
+  max_expected_radius: 50
+  weights:
+    radius: 0.35
+    confidence: 0.25
+    urgency: 0.25
+    distance: 0.25
+    aim_time: 0.15
+
+perception:
+  cv:
+    min_radius: 8
+    max_radius: 70
+    min_area: 120
+    saturation_threshold: 60
+    value_threshold: 70
+
+telemetry:
+  csv_path: "runs/shot_log.csv"

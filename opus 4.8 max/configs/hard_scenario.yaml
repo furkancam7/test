@@ -1,0 +1,44 @@
+# Hard scenario: fast, small, short-lived bubbles, visual noise and overlaps.
+# This file is a partial override; it is deep-merged on top of default.yaml.
+
+seed: 7
+
+spawn:
+  rate: 3.0
+  max_active: 14
+  radius_min: 10.0
+  radius_max: 30.0
+  speed_min: 60.0
+  speed_max: 220.0
+  lifetime_min: 1.8
+  lifetime_max: 3.5
+  score_min: 20
+  score_max: 80
+
+physics:
+  bounce: false        # bubbles escape off-screen -> punishes slow reactions
+  grow_shrink: true
+  grow_rate_min: -10.0
+  grow_rate_max: 4.0
+
+noise:
+  enabled: true
+  amount: 0.35
+  allow_overlap: true
+
+scoring:
+  w_urgency: 1.8       # urgency matters much more when lifetimes are short
+  w_distance: 1.2
+  w_aim_time: 1.0
+
+aim:
+  mode: "proportional"
+  align_tolerance: 8.0
+
+shooter:
+  cooldown: 0.12
+
+detector:
+  cv:
+    min_circularity: 0.45   # noisier frames need a looser circularity gate
+    match_gate: 90.0

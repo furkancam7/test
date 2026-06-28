@@ -1,0 +1,64 @@
+simulation:
+  width: 1024
+  height: 768
+  fps: 60
+  background_color: [15, 15, 25]
+  seed: 42
+
+bubble:
+  spawn_rate: 1.5
+  max_active: 12
+  speed_range: [30.0, 120.0]
+  radius_range: [18.0, 40.0]
+  lifetime_range: [4.0, 8.0]
+  score_value: 100
+  colors:
+    - [255, 80, 80]
+    - [80, 200, 255]
+    - [255, 220, 80]
+    - [140, 255, 120]
+    - [220, 120, 255]
+  bounce: true
+  overlap_allowed: false
+  shrink_over_time: false
+
+noise:
+  enabled: false
+  amount: 0.0
+
+detector:
+  mode: sim
+  cv_blur: 5
+  cv_min_radius: 8
+  cv_max_radius: 80
+  cv_param1: 50
+  cv_param2: 25
+  cv_min_confidence: 0.3
+
+decision:
+  weights:
+    w_radius: 1.0
+    w_confidence: 1.0
+    w_urgency: 1.5
+    w_distance: 1.0
+    w_aim_time: 0.8
+  min_score: 0.05
+  max_aim_time: 2.0
+
+control:
+  aim_mode: smooth
+  aim_speed: 1400.0
+  proportional_gain: 8.0
+  tolerance: 6.0
+  cooldown: 0.25
+  fire_when_aligned: true
+
+telemetry:
+  log_csv: true
+  log_path: telemetry.csv
+  print_summary: true
+  record_replay: false
+  replay_path: replay.json
+
+headless: false
+max_runtime: 0.0
