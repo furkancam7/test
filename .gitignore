@@ -13,3 +13,11 @@ node_modules/
 # OS / editor
 .DS_Store
 Thumbs.db
+
+# Generated telemetry / run outputs
+telemetry.csv
+**/telemetry.csv
+replay.json
+**/replay.json
+runs/
+**/runs/

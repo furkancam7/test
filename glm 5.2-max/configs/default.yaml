@@ -54,7 +54,7 @@ control:
   fire_when_aligned: true
 
 telemetry:
-  log_csv: true
+  log_csv: false
   log_path: telemetry.csv
   print_summary: true
   record_replay: false
